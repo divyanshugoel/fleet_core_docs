@@ -1,0 +1,44 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% This file is the "main" or root file for the book. It describes what packages
+% and content should be included in what order.
+
+\documentclass[pagesize=auto,bibliography=totocnumbered,openany]{scrbook}
+
+\input{lib/packages}
+\input{lib/commands}
+
+% This line stops the insertion of extra blank pages between chapters.
+\ifdefined\HCode{\KOMAoptions{twoside=false}} \fi
+
+% Set up the scrlayer-scrpage header
+\clearpairofpagestyles % Clear existing header and footer settings
+
+% % Define the headers for even and odd pages
+% \ihead*{\includegraphics[height=0.7cm]{images/addverb.png}} % Left header
+% \ohead*{\textbf{Movect | 2024}} % Right header
+
+\begin{document}
+
+% Title and author are written down in the cover_page.tex file, and author
+% appears also as an argument to the ebook-convert command in the build.sh file.
+\input{cover_page.tex}
+\newpage
+% \pagestyle{scrheadings} % Apply the custom headers
+\input{disclaimer_page.tex}
+\tableofcontents
+
+\nextpage
+\input{chapters/change_log}
+\input{chapters/introduction} 
+\input{chapters/end_to_end}
+\input{chapters/API_Interfaces}
+\input{chapters/other_apis}
+
+
+
+\nextpage
+
+% After the \backmatter command, sections will not be numbered.
+\backmatter
+
+\end{document}

@@ -1,0 +1,2138 @@
+\chapter{API Interfaces}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\textbf{API Interface: } These APIs are only available over REST server hosted by FMS.
+\section{Task API}
+\subsection{Get Task info for a particular time range}
+
+\begin{description}
+    \item[Description:] {Used to get the info of the tasks between the given time range}
+
+    \item[Request Type:] {REST (API)}
+    \item[URL:] \url{{http://127.0.0.1:7012/get_task_info}}
+    \item[Data-Format:] JSON
+
+\textbf{Request: }
+\begin{lstlisting}[language=XML]
+{
+    "timeStamp1": "1745512800",
+    "timeStamp2": "1747781599"
+}
+      
+\end{lstlisting}
+
+\textbf{Response:}
+\begin{lstlisting}[language=XML]
+{
+    "default_columns": [
+        "task_id",
+        "robot_id",
+        "destinationLocation",
+        "sourceLocation",
+        "task_status",
+        "recv_time",
+        "parcel_id"
+    ],
+    "tasks": [
+        {
+            "destinationLocation": "N50",
+            "parcel_id": "DUMMY1",
+            "recv_time": "2025:05:07 18:14:27.982",
+            "robot_id": -1,
+            "sourceLocation": "l4_1",
+            "task_id": -1,
+            "task_status": {
+                "color": "#EE3124",
+                "status": "ACCEPTED"
+            }
+        },
+        {
+            "destinationLocation": "N50",
+            "parcel_id": "DUMMY1",
+            "recv_time": "2025:05:07 18:14:58.028",
+            "robot_id": -1,
+            "sourceLocation": "l4_1",
+            "task_id": -2,
+            "task_status": {
+                "color": "#EE3124",
+                "status": "ACCEPTED"
+            }
+        }
+    ]
+}
+\end{lstlisting}
+
+\begin{itemize}
+    \item Invalid timestamp returns only default\_columns.
+    \item Possible values for "Status" :
+    \begin{itemize}
+        \item \texttt{"NOT\_ASSIGNED"}
+        \item \texttt{"ACCEPTED"}
+        \item \texttt{"ASSIGNED"}
+        \item \texttt{"PICKED"}
+        \item \texttt{"COMPLETED"}
+        \item \texttt{"CANCELLED"}
+        \item \texttt{"FAILED"}
+        \item \texttt{"ON\_HOLD"}
+        \item \texttt{"REJECT"}
+        \item \texttt{"MID\_LOCATION\_UPDATE"}
+        \item \texttt{"TASK\_QUEUED"}
+        \item \texttt{"LOADING\_FAILURE"}
+        \item \texttt{"DROPPED\_WITH\_MODIFIED\_DEST"}
+        \item \texttt{"UNLOADING\_FAILURE\_ERROR"}
+        \item \texttt{"MANUALLY\_CONFIRMED"}
+        \item \texttt{"DEST\_REACHED"}
+        \item \texttt{"DROPPED\_WITH\_UPDATED\_DEST"}
+        \item \texttt{"NONE"}
+    \end{itemize}
+\end{itemize}
+\end{description}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get all the task statistics}
+
+\begin{description}
+    \item[Description:] {Used to retrieve the task statistics}
+    \item[Request Type:] {REST (API)}
+    \item[URL:] \url{{http://127.0.0.1:7012/fms/zippy/getStatistics}}
+    \item[URL:] \url{{http://127.0.0.1:7012/zippy/get_tasks_stats}}
+    \item[Data-Format:] JSON
+
+\textbf{Request: }
+\begin{lstlisting}[language=XML]
+{
+}
+\end{lstlisting}
+\textbf{Response:}
+\begin{lstlisting}[language=XML]
+{
+    "data": [
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 1,
+            "statsName": "TotalTasksCompleted"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 4.2800000000000002,
+            "statsName": "Throughput (15 mins)"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 1,
+            "statsName": "TotalTasksInProgress"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 0.0,
+            "statsName": "AvgTaskCompletionTime"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 1746623043.98,
+            "statsName": "AvgTaskWaitingTime"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 0,
+            "statsName": "TotalTasksCancelled"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 0,
+            "statsName": "TotalTasksFailed"
+        },
+        {
+            "icon": "fa-solid fa-square-poll-vertical",
+            "statsData": 0.0,
+            "statsName": "TotalWastedTime"
+        }
+    ]
+}
+\end{lstlisting}
+
+\end{description}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Max EPD tasks}
+
+\begin{description}
+    \item[Description:] {Used to retrieve the max EPD tasks}
+    \item[Request Type:] {REST (API)}
+    \item[URL:] \url{{http://127.0.0.1:7012/fms/maxEPDTasks}}
+    \item[Data-Format:] JSON
+
+\textbf{Request: }
+\begin{lstlisting}[language=XML]
+{
+}
+\end{lstlisting}
+\textbf{Response:}
+\begin{lstlisting}[language=XML]
+{
+}
+\end{lstlisting}
+
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Cancel Active Tasks}
+\begin{description}
+    \item[Description:] {Used to cancel the task with the given task id}
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/cancelTask}
+    \item[Data-Format:] JSON  
+
+    \textbf{Request: }
+    \begin{lstlisting}[language=XML]
+{
+   "taskId":"19786",
+   "taskState":"Cancel",
+   "robotId":"45"
+   "rejectDestination":"" // Optional for zippy
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+   "taskId":"19745",
+   "taskState":"Complete",
+   "robotId":"99", // Optional
+   "rejectDestination":"" // Optional for zippy
+}
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "robotId":"45",
+   "taskId":"19786",
+   "message":"Success"
+}
+    \end{lstlisting}
+
+\end{description}
+
+
+\begin{itemize}
+    \item Possible values for \texttt{"message"}:
+    \begin{itemize}
+        \item \texttt{"message": "Success"}
+        \item \texttt{"message": "Failure! Task cannot be force completed"}
+        \item \texttt{"message": "Failure!! TaskId invalid or robot Id invalid"}
+        \item \texttt{"message": "Failure! Invalid Request"}
+    \end{itemize}
+\end{itemize}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get the status of a given set of task Id}
+
+\begin{description}
+    \item[Description:] {Used to retrieve the status of a specified set of task IDs.}
+
+    \item[Request Type:] {REST (API)}
+    \item[URL:] \url{{http://127.0.0.1:7012/fms/task/status}}
+    \item[Data-Format:] JSON
+
+\textbf{Request: }
+\begin{lstlisting}[language=XML]
+{
+	"taskId":["1298","7826"]
+}
+\end{lstlisting}
+
+\textbf{Response:}
+\begin{lstlisting}[language=XML]
+{
+   "status":[
+      {
+         "currentLocation":"",
+         "destinationLocation":"9A22",
+         "robotId":12,
+         "sourceLocation":"l1.2",
+         "status":8,
+         "taskId":"1298",
+         "timestamp":"1706192195",
+         "msg":"Source_Location_Not_Found"
+      },
+      {
+         "currentLocation":"",
+         "destinationLocation":"9A20",
+         "robotId":31,
+         "sourceLocation":"l1.1",
+         "status":4,
+         "taskId":"7826",
+         "timestamp":"1706192195"
+      }
+   ]
+}
+\end{lstlisting}
+
+\begin{itemize}
+    \item Invalid taskId returns no data.
+    \item Possible values for "msg" (Only sent in failure cases):
+    \begin{itemize}
+        \item \texttt{"Source\_Location\_Not\_Found"}
+        \item \texttt{"Destination\_Location\_Not\_Found"}
+        \item \texttt{"Invalid\_task\_Id"}
+        \item \texttt{"Source\_Location\_Mismatch\_Robot"}
+        \item \texttt{"Unable\_to\_resume"}
+        \item \texttt{"Manual\_intervention"}
+    \end{itemize}
+\end{itemize}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{FMS API}
+
+\subsection{Pause/Resume FMS Server}
+\begin{description}
+    \item[Description:] {Used to pauses or resume FMS}
+
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/estop}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "pause": "false",
+    "hardStop": "true",
+    "message": "",
+    "fromCallButton": "true",
+    "estopStation": "N49"
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode":"200","message":"failure"
+}
+
+    \end{lstlisting}
+\end{description}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get FMS Start/Stop Message} 
+\begin{description}
+    \item[Description:] {Used to retrieve the last timestamp when FMS was stopped and Started}
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/stopMessage}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode":"200",
+    "messageStart":"MANUAL",
+    "messageStop":"MANUAL",
+    "timestampStart":"1750763694991",
+    "timestampStop":"1750764217662"
+}
+
+
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get FMS State} 
+\begin{description}
+    \item[Description:] {Used to retrieve the FMS state and station sates}
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/get_fms_state}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "controlsState": {
+        "Bin Station": true,
+        "Charge Station": true,
+        "Park Robots": false,
+        "Park Station": false,
+        "Pick Station": false,
+        "Switch off Robots": false
+    },
+    "errorCode": "200",
+    "fleetStatus": {
+        "fms": false
+    }
+}
+
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Set FMS State} 
+\begin{description}
+    \item[Description:] {Used to control the station sates}
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/set_fms_state}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "Park Robots": "true",         
+    "Pick Station": "false",       
+    "Park Station": "true",        
+    "Charge Station": "false",     
+    "Switch off Robots": "true"    
+}
+          
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode": "200",
+    "message": "Success! All Charge Stations disabled"
+}
+
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get the status of FMS}
+\begin{description}
+    \item[Description:]{Used to check whether the FMS is running or not} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/status}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{            
+}
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+	"status" :false,
+	"errorCode" : 200
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+	"status" : true,
+	"errorCode" : 200
+}
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get the FMS health status}
+\begin{description}
+    \item[Description:]{Used to check the health status of FMS} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/health}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{            
+}
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode": "200",
+    "health": true
+}
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Set the FMS flags}
+\begin{description}
+    \item[Description:]{Used to set FMS flags} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/flags/set}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "printConsole": false,
+    "printAgent": false,
+    "debug": false
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode": "200",
+    "message": "Success"
+}
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Clear task statistics}
+\begin{description}
+    \item[Description:]{Used to clear task statistics data} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/task/statistics/clear}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode": "200",
+    "message": "Success"
+}
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Register Notification Request}
+\begin{description}
+    \item[Description:]{Used to register notification requests in FMS} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/notification/register}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "type": "tasks",                
+    "medium": "mail",              
+    "name": "Task_Complete",      
+    "updateTime": 3600,             
+    "recipients": "user1@example.com",
+    "username": "user",    
+    "password": "password",  
+    "endpoint": "https://mail.adverb.com/" 
+}
+          
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Success"
+}
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Remove Notification Request}
+\begin{description}
+    \item[Description:]{Used to remove notification requests from FMS} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/notification/remove}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "name": "Task_Complete",      
+}
+          
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Notification request removed successfully if present"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Clear Notification from UI}
+\begin{description}
+    \item[Description:]{Used to clear notification from UI} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/ui/clearNotification}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "id": "126"
+}
+          
+          
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "status": "Success"
+}
+          
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Heatmap}
+\begin{description}
+    \item[Description:]{Used to get Heatmap of events} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/zippy/getHeatMap}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "time": 30,
+    "type": "navigation"
+}
+          
+
+          
+          
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "errorCode" : 201,
+    "heatMap" : 
+    {
+        "Cells" : 
+        {
+            "maxValue" : 1,
+            "values" : null
+        },
+        "resolution" : 1
+    },
+    "messageText" : "ACCEPTED"
+}
+          
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Heatmap config}
+\begin{description}
+    \item[Description:]{Used to get the Heatmap config of all event types} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/zippy/getHeatMapConfig}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+} 
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "config": [
+        {
+            "name": "navigation",
+            "viewName": "Navigation"
+        },
+        {
+            "name": "driverIssue",
+            "viewName": "Driver Issue"
+        },
+        {
+            "name": "Network Issue",
+            "viewName": "Network Issue"
+        },
+        {
+            "name": "loadingError",
+            "viewName": "Loading Error"
+        },
+        {
+            "name": "unloadingError",
+            "viewName": "Unloading Error"
+        }
+    ]
+}
+          
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Robot logging config}
+\begin{description}
+    \item[Description:]{Used to get the robot log config and robot id of all active and inactive robots} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/zippy/logging_state}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "config": [
+        "ROBOT ERRORS"
+    ],
+    "id": [
+        2
+    ]
+}
+          
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Robot logs}
+\begin{description}
+    \item[Description:]{Used to get the robot log of the given robot id for the given time range} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/zippy/getRobotStats}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "robotId": 2,
+    "currentTime": 1756681600,
+    "pastTime": 1756595200    
+}
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "stats": {
+        "cards": [
+            {
+                "name": "TOTAL ERROR",
+                "value": 0
+            },
+            {
+                "name": "TOTAL NAVIGATION ERROR",
+                "value": 0
+            },
+            {
+                "name": "TOTAL DRIVE ERROR",
+                "value": 0
+            },
+            {
+                "name": "TOTAL NETWORK ERROR",
+                "value": 0
+            },
+            {
+                "name": "TOTAL LOADING ERROR",
+                "value": 0
+            },
+            {
+                "name": "TOTAL UNLOADING ERROR",
+                "value": 0
+            },
+            {
+                "name": "TOTAL TASKS",
+                "value": 0
+            }
+        ],
+        "graphs": [
+            {
+                "chart": {
+                    "height": 400,
+                    "stacked": true,
+                    "type": "bar"
+                },
+                "series": [
+                    {
+                        "data": [
+                            0
+                        ],
+                        "name": "Navigation Error"
+                    },
+                    {
+                        "data": [
+                            0
+                        ],
+                        "name": "Drive Error"
+                    },
+                    {
+                        "data": [
+                            0
+                        ],
+                        "name": "Charging Failure"
+                    },
+                    {
+                        "data": [
+                            0
+                        ],
+                        "name": "Network Fault"
+                    },
+                    {
+                        "data": [
+                            0
+                        ],
+                        "name": "Loading Error"
+                    },
+                    {
+                        "data": [
+                            0
+                        ],
+                        "name": "Unloading Error"
+                    }
+                ],
+                "title": "Robot Wise Error List",
+                "xaxis": [
+                    2
+                ]
+            },
+            {
+                "chart": {
+                    "height": 400,
+                    "type": "bar"
+                },
+                "series": [
+                    {
+                        "color": "#065baa",
+                        "data": [
+                            0
+                        ],
+                        "name": "Tasks done"
+                    }
+                ],
+                "title": "Tasks done per robot",
+                "xaxis": [
+                    "2"
+                ]
+            },
+            {
+                "chart": {
+                    "height": 400,
+                    "type": "area"
+                },
+                "series": [
+                    {
+                        "color": "#065baa",
+                        "name": "Throughput"
+                    }
+                ],
+                "title": "Throughput",
+                "xaxis": null
+            },
+            {
+                "chart": {
+                    "height": 400,
+                    "type": "area"
+                },
+                "series": null,
+                "title": "Total Tasks Per Station",
+                "xaxis": null
+            },
+            {
+                "chart": {
+                    "height": 400,
+                    "type": "area"
+                },
+                "series": [
+                    {
+                        "color": "#e88184",
+                        "name": "Total Drops"
+                    }
+                ],
+                "title": "Total Drops",
+                "xaxis": null
+            },
+            {
+                "chart": {
+                    "height": 400,
+                    "type": "area"
+                },
+                "series": [
+                    {
+                        "color": "#51fd7e",
+                        "name": "Total Down Time"
+                    }
+                ],
+                "title": "Total Down Time (mins)",
+                "xaxis": null
+            }
+        ]
+    }
+}
+          
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Log status}
+\begin{description}
+    \item[Description:]{Used to get the logging status} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/generateLogStatus}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+}
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "progress": 0.0
+}          
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Download FMS Logs}
+\begin{description}
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/downloadLog}
+    \item[Data-Format:] JSON
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+	"forceDownload":"false"
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+	"forceDownload":"true"
+}      
+    \end{lstlisting}
+    \item[Response:] zip file
+    \item[Possible Values of Responses:] ~\\
+    
+    \begin{itemize}
+        \item \texttt{"Already Download in Progress"} if the download is in progress
+    \end{itemize}
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Location API}
+
+\subsection{Get Station Info}
+
+    
+\begin{description}
+    \item[Description:] Used to get the info of all stations present in the map
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/get_station_info}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+  \begin{lstlisting}[language=XML]
+{
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+   {
+      "incomingAgent": "free",
+      "stations": [
+       {
+           "color": "rgba(0,255,0,0.3)",
+           "dockPose": {
+               "position": {
+                   "x": -13.720000267028809,
+                   "y": -3.3510000705718994,
+                   "z": 0.0
+               }
+           },
+           "incomingAgent": "No agent",
+           "isEnabled": "1",
+           "locationDescription": "Charging Point",
+           "locationIdWCS": "ch",
+           "locationOccupancy": false,
+           "locationType": "CHARGE",
+           "queueSize": 0,
+           "rawId": "ch"
+       },
+       {
+           "color": "rgba(255,255,0,0.3)",
+           "dockPose": {
+               "position": {
+                   "x": 13.712849617004395,
+                   "y": -7.9210000038146973,
+                   "z": 0.0
+               }
+           },
+           "incomingAgent": 1,
+           "isEnabled": "1",
+           "locationDescription": "Bin Point",
+           "locationIdWCS": "N50",
+           "locationOccupancy": true,
+           "locationType": "BIN",
+           "queueSize": 5,
+           "rawId": "N49"
+       },
+       {
+           "color": "rgba(0,255,0,0.3)",
+           "dockPose": {
+               "position": {
+                   "x": -1.630212664604187,
+                   "y": -10.255544662475586,
+                   "z": 0.0
+               }
+           },
+           "isEnabled": "1",
+           "locationDescription": "Bin Point",
+           "locationIdWCS": "l4_0",
+           "locationOccupancy": false,
+           "locationType": "BIN",
+           "queueSize": 5,
+           "rawId": "l4_0"
+       },
+       {
+           "color": "rgba(0,255,0,0.3)",
+           "dockPose": {
+               "position": {
+                   "x": -5.578789234161377,
+                   "y": -9.6162147521972656,
+                   "z": 0.0
+               }
+           },
+           "isEnabled": "1",
+           "locationDescription": "Bin Point",
+           "locationIdWCS": "l4_1",
+           "locationOccupancy": false,
+           "locationType": "BIN",
+           "queueSize": 5,
+           "rawId": "l4_1"
+       }
+   ]
+   }
+    \end{lstlisting}
+
+  
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Drop Location}
+\begin{description}
+    \item[Description:] Used to reset the requested or all drop locations
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/drop}
+    \item[Data-Format:] JSON
+
+     \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "name":"S_09",
+   "reset":true,
+   "resetAll":false
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message":"Success! Drop S_09 cleared"
+}
+    \end{lstlisting}
+
+
+    \item[Possible Values of Response:]~\\
+    
+    \begin{itemize}
+        \item \texttt{"Failed! Invalid Name"}
+        \item \texttt{"Success! All Drops cleared"}
+        \item \texttt{"Failed! Not a drop node"}
+        \item \texttt{"Success! Drop D001 cleared"}
+        \item \texttt{"Drop reset not true"}
+        \item \texttt{Set Reset or ResetAll to true to perform reset}
+    \end{itemize}
+    
+\end{description}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Reset Drop Location}
+\begin{description}
+    \item[Description:] Used to reset the requested or all drop locations
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/reset_drop}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "name":"S_10",
+   "reset":true,
+   "resetAll":false
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "message":"String"
+}
+    \end{lstlisting}
+
+    
+    \item[Possible Values of Response:]~\\
+    \begin{itemize}
+        \item \texttt{"Failed! Invalid Name"}
+        \item \texttt{"Success! All Drops cleared"}
+        \item \texttt{"Failed! Not a drop node"}
+        \item \texttt{"Success! Drop D001 cleared"}
+        \item \texttt{"Drop reset not true"}
+        \item \texttt{Set Reset or ResetAll to true to perform reset}
+    \end{itemize}
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Enable Station}
+\begin{description}
+    \item[Description:] Enables or disables the locations
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/enable_station}
+    \item[Data-Format:] JSON
+
+
+     \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "enable":true,
+   "name":"S_01",
+   "locationName":"Mark",
+   "locationType":"Station"
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "message":"String"
+}
+    \end{lstlisting}
+
+    \begin{itemize}
+        \item \texttt{"Failed! Invalid station name or station type"}
+        \item \texttt{"Success! Station enabled"}
+        \item \texttt{"Success! Station disabled"}
+        \item \texttt{"Success! N16 Station enabled"}
+        \item \texttt{"Success! N20 Station enabled"}
+    \end{itemize}
+    
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Switch}
+\begin{description}
+    \item[Description:] Used to switch locations
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/switch}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "enable":true,
+   "name":"Mark",
+   "locationName":"Auto_1",
+   "locationType":"S_1"
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "message":"String"
+}
+    \end{lstlisting}
+
+    \begin{itemize}
+        \item \texttt{"Failed! Invalid station name or station type"}
+        \item \texttt{"Success! Station enabled"}
+        \item \texttt{"Success! Station disabled"}
+        \item \texttt{"Success! N16 Station enabled"}
+        \item \texttt{"Success! N20 Station enabled"}
+    \end{itemize}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Get Location state}
+\begin{description}
+    \item[Description:]{Used to get the state of one or more locations} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/state}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "names": "N23,N25"
+}
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Not Found",
+    "state": [
+        {
+            "name": "N23",
+            "state": true
+        },
+        {
+            "name": "N25",
+            "state": true
+        }
+    ]
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Charge Threshold}
+\begin{description}
+    \item[Description:] Used to update the charge thresholds and other charging parameters
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/charge/threshold}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+    "robot_id": "1",
+    "min": "45",
+    "max": "70",
+    "acceptable": "50",
+    "critical": "10",
+    "fullChargeTime": "170",
+    "calibrateAlways": "false",
+    "calibrateSleep": "false",
+    "calibratePercentage": "95",
+    "calibrateCurrent": "1.5"
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+   {
+      "message":"Success!"
+   }
+    \end{lstlisting}
+
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Update Traffic light}
+\begin{description}
+    \item[Description:] Used to update the traffic light state
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/traffic/state}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+    {
+         "name": "N43",
+         "state": "GREEN`"
+    }
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Failed! Not a traffic location"
+}
+    \end{lstlisting}
+
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Update Traffic light timing}
+\begin{description}
+    \item[Description:]{Used to update traffic light timing} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/traffic/timing}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "name": "N45",
+  "stateOrder": "RED,GREEN,YELLOW",
+  "stateTiming": "30,45,5",
+  "mode": "Timer"
+}
+
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Failed! Not a traffic location"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Set parcel state}
+\begin{description}
+    \item[Description:]{Used to set if parcel has fallen or available in station} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/parcelAvailable}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "locationId": "N23"
+  "smallParcel": "true",
+  "fallen": "true"
+  "loaded": "true"  
+}
+
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Success, set parcel as 0 fallen : 0 for N23"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Set transfer Successful}
+\begin{description}
+    \item[Description:]{Used to set set transfer success for pick station} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/transferSuccessful}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "locationId": "N23"
+}
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Success, set transfer Successful as true for N23"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Set Sleep time}
+\begin{description}
+    \item[Description:]{Used to set sleep state time for a location } 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/sleepState}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "locationId": "N23",
+  "value": "1000"
+}
+
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Success, set sleet state time as 1000forN23"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Trigger location}
+\begin{description}
+    \item[Description:]{Used to trigger a location} 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/trigger}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "locationName" : "N23"
+}
+{
+  "name" : "N23"
+}
+{
+  "name" : "N23"
+  "locationName" : "N23"
+}
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Success! Station triggered"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Activate Buzer}
+\begin{description}
+    \item[Description:]{Used to } 
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/location/activateBuzzer}
+    \item[Data-Format:] JSON
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+  "locationName" : "N23"
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+  "name" : "N23"
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+  "name" : "N23"
+  "locationName" : "N23"
+}
+
+          
+    \end{lstlisting}
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+    "message": "Success! Buzzer triggered"
+}
+          
+    \end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Scene API}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Agent API}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Smulation API}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{WCS API}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\section{Get Drop location available update (Provided by HOST)}
+\begin{description}
+    \item[Description:] Get the status of the drop locations if those are available or not
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7014/xyz}
+    \item[Data-Format:] JSON
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+	"dropLocation": "S09",
+    "msgId": "192563",
+    "timeStamp": "1712913010"
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+	"dropLocation": "S10",
+	"msgId": "192565",
+	"timeStamp": "1712913010"
+}
+    \end{lstlisting}
+    
+    \textbf{Response}
+    \begin{lstlisting}[language=XML]
+{
+   "isAvailable":"true",
+   "msgId":"192563",
+   "prevMsgId":"192560"
+}
+    \end{lstlisting}
+    \begin{lstlisting}[language=XML]
+{
+	"isAvailable": "true",
+    "msgId": "192565",
+    "prevMsgId": "192559"
+}
+    \end{lstlisting}
+
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\section{Agent Error Data}
+\begin{description}
+    \item[Request Type:] REST (API)
+    \item[URL:] Hosted by Third Party
+    \item[Data-Format:] JSON
+
+    \textbf{Data:}
+    \begin{lstlisting}[language=XML]
+{
+   "errorCount":1,
+   "robotId":2,
+   "lastModifiedDate":"1712916660",
+   "startChargingTimestamp":"1712916660",
+   "errorPosition":"",
+   "errorMessage":"",
+   "chargerName":"CH01"
+}
+    \end{lstlisting}
+\end{description}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Agent Data Send to UI
+\newpage
+\section{Agent Data Send to UI}
+\begin{description}
+    \item[Description: ] Agent data which fms is sending over to UI.
+
+\textbf{Agent Data: }
+\begin{lstlisting}[language=XML]
+{
+    "count": 1,
+    "countActive": 1,
+    "countError": 0,
+    "countErrorFree": 1,
+    "agentIdAll": "1",
+    "agentIdInactive": "",
+    "agentIdInError": "",
+    "fmsName": "TestServer",
+    "fms_status": 0,
+    "robots": [
+        {
+            "robotIP": "127.0.0.1",
+            "robotName": "1",
+            "id": "1",
+            "view_name": "1",
+            "robot_mode": "Auto",
+            "battery": 44.7,
+            "voltage": 46.0,
+            "current": -2.5,
+            "cycleCount": 0.0,
+            "pose": {
+                "position": {
+                    "x": 31.15,
+                    "y": 7.28,
+                    "z": 89.95
+                }
+            },
+            "level": 0,
+            "target": {
+                "position": {
+                    "x": 31.15,
+                    "y": 5.25,
+                    "z": 0.00
+                }
+            },
+            "path": [
+                {
+                    "pose": {
+                        "position": {
+                            "x": 31.15,
+                            "y": 5.25,
+                            "z": 0.00
+                        }
+                    }
+                }
+            ],
+            "reservations": [
+                {
+                    "pose": {
+                        "position": {
+                            "x": 31.15,
+                            "y": 5.25,
+                            "z": 0.00
+                        }
+                    }
+                }
+            ],
+            "current_task": "Pick Task 6",
+            "source_location": "1A15",
+            "destination_location": "I1.1",
+            "type": "zippy",
+            "workHours": 24,
+            "safetySensorFeedback": "[]",
+            "dist_travelled": 130.17,
+            "description": "Zippy10",
+            "color_mode": "",
+            "blinkColor": "rgba(255, 0, 0, 0.3)",
+            "payload": [
+                0
+            ],
+            "robot_state": "move",
+            "color": "pink",
+            "backgroundColor": "pink",
+            "color_state": "rgba(0,0,0)",
+            "displayStatus": true
+        }
+    ]
+}
+\end{lstlisting}
+\texttt{Data description}
+\begin{longtable}{p{4cm} p{3cm} p{7cm}}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Description / Notes} \\
+\hline
+\texttt{count} & int & Total robot count. \\
+\texttt{countActive} & int & Total count of active robots. \\
+\texttt{countError} & int & total count of robots in error. \\
+\texttt{countErrorFree} & int & Total count of error free robots. \\
+\texttt{agentIdAll} & string & List of all agent ids in a single string. \\
+\texttt{agentIdInactive} & string & List of all inactive agent ids in a single string. \\
+\texttt{agentIdInError} & string & List of all ids of agent in error in a single string. \\
+\texttt{fmsName} & string & Name of the fleet server. \\
+\texttt{fms\_status} & int & Status of fleet server (1 or 0). \\
+\texttt{robots} & array & Array of objects containing robot data. \\
+
+\end{longtable}
+\texttt{Robot data description format}
+\begin{longtable}{p{4cm} p{3cm} p{7cm}}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Description / Notes} \\
+\hline
+\texttt{robotIP} & string & Robot ip, preferentially an override IP, else network IP. \\
+\texttt{robotName} & string & Robot name,if no name is present id. \\
+\texttt{id} & string & Unique robot ID string. \\
+\texttt{view\_name} & string & Robot name. \\
+\texttt{robot\_mode} & string & Operating mode, either "Auto" or "Manual". \\
+\texttt{battery} & float & Battery percentage (0.0 to 100.0). \\
+\texttt{voltage} & float & Battery voltage in volts. \\
+\texttt{current} & float & Battery current (can be positive or negative). \\
+\texttt{cycleCount} & float & Battery cycle count. \\
+\texttt{pose} & object & Current robot pose (position and orientation). See \texttt{Pose Object} section. \\
+\texttt{level} & int & robot level. \\
+\texttt{target} & object & Target pose robot is moving toward. If no target pose of the robot. \\
+\texttt{path} & array & Array of poses representing the planned path. \\
+\texttt{reservations} & array & Array of poses reserved (same as path if available). \\
+\texttt{current\_task} & string & Description of current task or "Nil" if none. \\
+\texttt{source\_location} & string & Starting location of current task or "Nil". \\
+\texttt{destination\_location} & string & Target location of current task or "Nil". \\
+\texttt{type} & string & Robot type, lowercase . \\
+\texttt{workHours} & integer & Preset value (24). \\
+\texttt{safetySensorFeedback} & string & JSON string representing sensor feedback (usually empty array "[]"). \\
+\texttt{dist\_travelled} & float & Distance travelled by the robkt in meters. \\
+\texttt{description} & string & Preset value "Zippy10". \\
+\texttt{color\_mode} & string & Color mode setting (usually empty). \\
+\texttt{blinkColor} & string & RGBA color for blink indicator (e.g., "rgba(255, 0, 0, 0.3)"). \\
+\texttt{payload} & array & Payload data array with integer 0 or 1. \\
+\texttt{robot\_state} & string & Robot state such as "move", "dock", "idle", "stop", "inactive", "charging", etc. \\
+\texttt{color} & string & Display color for the robot based on state (e.g., "green", "yellow", "grey"). \\
+\texttt{backgroundColor} & string & Background color (RGBA or named color). \\
+\texttt{color\_state} & string & RGBA color related to robot state (usually black or grey). \\
+\texttt{displayStatus} & boolean & Whether robot status is displayed (true/false). \\
+\texttt{robot\_errors} & object (optional) & Error details if present, includes error codes and messages. \\
+\hline
+\end{longtable}
+\texttt{Robot error description format}
+\begin{longtable}{p{4cm} p{3cm} p{7cm}}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Description} \\
+\hline
+\texttt{<ErrorCode>} & array of object & Error keyed by error name and code, e.g., \texttt{"ObstacleDetected(402)"} \\
+\texttt{name} & string & Name of the error \\
+\texttt{description} & string & Detailed description of the error \\
+\texttt{buttons} & array & Array of button actions to resolve the error \\
+\end{longtable}
+\texttt{Button data format}
+\begin{longtable}{p{4cm} p{3cm} p{7cm}}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Description} \\
+\hline
+\texttt{endpoint} & string & API endpoint to call, e.g., /robot/unloadParcelManual \\
+\texttt{name} & string & Display name of the button \\
+\texttt{payload} & object & Payload sent when button is pressed. Contains \texttt{id} and \texttt{robot\_id} \\
+\hline
+\end{longtable}
+
+A pose consists of position coordinates and orientation, for example:
+
+\begin{verbatim}
+{
+    "position": {
+        "x": <float>,
+        "y": <float>,
+        "z": <float>
+    },
+    "orientation": <float> // in degrees, usually negative yaw angle
+}
+\end{verbatim}
+
+Positions usually represent coordinates in a 3D space (meters).
+
+
+Robots that are inactive or deleted have a simplified object with default values such as:
+
+\begin{itemize}
+    \item Battery, current, voltage set to -1.
+    \item Colors set to grey.
+    \item Pose coordinates set to an out-of-range default (e.g., x=-100, y=-100, z=100).
+    \item Robot mode set to "Auto".
+    \item Display status set to false.
+\end{itemize}
+
+
+\begin{itemize}
+    \item The color fields and robot state are dynamically set based on the robot's operational status, errors, battery state, and communication state.
+    \item The \texttt{payload} field differs depending on robot type; for AMR robots, it reflects the number of items picked.
+    \item The \texttt{task\_completion\_time}, \texttt{robotUptime}, and \texttt{robot\_running\_time} are reported in minutes.
+    \item Error codes and messages are aggregated into the \texttt{robot\_errors} object when errors exist.
+\end{itemize}
+
+
+    
+\end{description}
+
+The description of low frequency data is as follows:
+ Format 1: 
+\textbf{Agent Data: }
+\begin{lstlisting}[language=XML]
+{
+    "robotId": "1",
+    "type": "zippy_v6",
+    "status": "2",
+    "offline": true/false,
+    "hasError": true/false,
+    // Power params.
+    "powerParameters"{
+        "currentChargePercentage": 22
+        "voltage": 45,
+        "currentConsumed": 1.5,
+        "cycleCount": 56
+    },
+    // Robot Pose.
+    "position": {
+        "x": 12.4,
+        "y": 13
+    },
+    "distanceTravelled": 123.66,
+    "timestamp": "171231235555" // Epoch time stamp in millis.
+}
+\end{lstlisting}
+
+
+ Format 2: 
+\textbf{Agent Data: }
+\begin{lstlisting}[language=XML]
+{
+    "id": "1",
+    "fleetId": "fleetName",
+    "status": "1",
+    "batteryPercentage": "33",
+    "stationId": "destination",
+    "task": {
+        "taskId": "12312",
+        "createdAt": "178234545412", // Epoch time to millis.
+        "status": "3",
+        "taskType": "drop"
+    }
+        "localizationScore": 0,
+    "groundAccuracy": 0,
+    "distanceTravelled": "12323",
+    "errorCode": "[a,b,c ]",
+    "timestamp": "178234545412", // Epoch time to millis.
+}
+\end{lstlisting}
+
+
+\section{Available Robots}
+\begin{description}
+    \item[Description:] Used to get available and removed agents
+    \item[Request Type:] REST (API)
+    \item[URL:] http://127.0.0.1:7012/robot/available
+    \item[Data-Format:] JSON
+ \textbf{Request:}
+% \begin{lstlisting}[language=XML]
+%         {
+            
+%         }
+% \end{lstlisting}
+
+\textbf{Sample Response:}
+\begin{lstlisting}[language=XML]
+{
+   "removedAgents":[
+      1,
+      2,
+      10
+   ]
+}
+\end{lstlisting}
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Agent Reservation Data}
+\begin{description}
+    \item[Description:] Used to get reserved data.
+    \item[Request Type:] REST (API)
+    \item[URL:] http://127.0.0.1:7012/robot/available
+    \item[Data-Format:] JSON
+ \textbf{Request:}
+% \begin{lstlisting}[language=XML]
+%         {
+            
+%         }
+% \end{lstlisting}
+
+\textbf{Sample Response:}
+\begin{lstlisting}[language=XML]
+{
+   "points":[
+      {
+         "pose":{
+            "position":{
+               "x":"<point.x value>",
+               "y":"<point.y value>"
+            }
+         },
+         "id":"<agentId value>"
+      },
+      {
+         "pose":{
+            "position":{
+               "x":"<point.x value>",
+               "y":"<point.y value>"
+            }
+         },
+         "id":"<agentId value>"
+      },
+      ...
+   ],
+   "errorCode":"200"
+}
+
+\end{lstlisting}
+\end{description}
+
+
+
+\section{Scene API}
+
+\subsection{Add Alias}
+    
+\begin{description}
+    \item[Description:] Used to update the alias of a given node.
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/scene/alias/add}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "enable":true,
+   "name":"Mark",
+   "locationName":"Auto_1",
+   "locationType":"S_1"
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "message":"String"
+}
+    \end{lstlisting}
+
+    \begin{itemize}
+        \item \texttt{"Failed! Invalid station name or station type"}
+        \item \texttt{"Success! Station enabled"}
+        \item \texttt{"Success! Station disabled"}
+        \item \texttt{"Success! N16 Station enabled"}
+        \item \texttt{"Success! N20 Station enabled"}
+    \end{itemize}
+\end{description}
+
+
+
+
+\subsection{Add Barcode}
+    
+\begin{description}
+    \item[Description:] Used to update the barcode of a given node.
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/scene/barcode/set}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "name":"N95",
+   "writeToFile":false,
+   "barcode":{
+      "markerId":"123"
+   }
+}
+    \end{lstlisting}
+    
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "name":"N95",
+   "writeToFile":false,
+   "barcode":{
+      "x":1,
+      "y":3
+   }
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+	"message": Unable to update marker ID
+}
+    \end{lstlisting}
+
+    \begin{itemize}
+        \item \texttt{"Unable to update marker ID"}
+        \item \texttt{"Invalid Request"}
+        \item \texttt{"Marker ID already registered for N95"}
+        \item \texttt{"Marker ID already registered for N88"}
+        \item \texttt{"Node not found N95"}
+        \item \texttt{"Marker ID updated from 1 to 2 and written to file test.scene"}
+    \end{itemize}
+\end{description}
+
+
+\subsection{Get Barcode}
+    
+\begin{description}
+    \item[Description:] Used to get the barcode if it present and the node it belongs to.
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/scene/barcode/get}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+   "barcode":{
+      "markerId":"123"
+   }
+}
+    \end{lstlisting}
+    
+    \begin{lstlisting}[language=XML]
+{
+   "barcode":{
+      "x":1,
+      "y":3
+   }
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "message":"Marker found",
+   "name":" N95",
+   "position":{
+      "x":10,
+      "y":15
+   }
+}
+    \end{lstlisting}
+
+    \begin{itemize}
+        \item \texttt{"Marker found"}
+        \item \texttt{"Marker not found"}
+    \end{itemize}
+\end{description}
+
+
+\subsection{Get All Barcode}
+    
+\begin{description}
+    \item[Description:] Used to get the barcode of all nodes.
+    \item[Request Type:] REST (API)
+    \item[URL:] \url{http://127.0.0.1:7012/fms/scene/barcode/list}
+    \item[Data-Format:] JSON
+
+    \textbf{Request:}
+    \begin{lstlisting}[language=XML]
+{
+}
+    \end{lstlisting}
+
+    \textbf{Response:}
+    \begin{lstlisting}[language=XML]
+{
+   "barcodes":[
+      {
+         "name":"N95",
+         "position":{
+            "x":10,
+            "y":15
+         },
+         "barcode":{
+            "name":"N",
+            "markerId":-1,
+            "x":2,
+            "y":2
+         }
+      },
+      {
+         "name":"N93",
+         "position":{
+            "x":11,
+            "y":12
+         },
+         "barcode":{
+            "name":"N",
+            "markerId":24,
+            "x":6,
+            "y":5
+         }
+      },
+   ]
+}
+    \end{lstlisting}
+
+    \begin{itemize}
+        \item \texttt{"Failed! Invalid station name or station type"}
+        \item \texttt{"Success! Station enabled"}
+        \item \texttt{"Success! Station disabled"}
+        \item \texttt{"Success! N16 Station enabled"}
+        \item \texttt{"Success! N20 Station enabled"}
+    \end{itemize}
+\end{description}
+
+
+
+
+
+
+
+
+
+
+
+
+% ///
+%  \textbf{Request:}
+%     \begin{lstlisting}[language=XML]
+%         {
+            
+%         }
+%     \end{lstlisting}
+
+%     \textbf{Response:}
+%     \begin{lstlisting}[language=XML]
+        
+%         {
+        
+%         }
+%     \end{lstlisting}

@@ -1,0 +1,41 @@
+\chapter{Overview}
+Fleet management system (FMS) enables the complete and centralized management of the robot fleet, allowing the users or operators to manage the different mobile robotics systems from various devices through standard communication protocols. \\
+
+Robot is referred to the physical robots performing the task in a warehouse (or a similar) setup. A robot can be an AMR which follows natural navigation movement or an AGV which follows barcode-based grid movement. \\
+
+FMS provides Application Programming Interfaces (API) to integrate with FMS software. This allows external systems such as Warehouse management/execution system or ERP system to integrate their software with FMS for better control on the execution of tasks using the robot fleet. \\
+
+This document explains the FMS server requirements, APIs exposed by the FMS system and the APIs that the FMS system expects from an external system for smooth operations of the robot and fleet. The API is based on AMQP. \\
+
+Option: AMQP, a REST API using the same JSON structures can be used. \\
+
+ 
+Response formats For the REST API requests sent to FMS, the following response codes are provided. \par
+\vspace{1cm}
+ \begin{tabular}{|c|c|}
+  \hline
+  \textbf{Code} & \textbf{Description} \\
+  \hline
+  1001 & Success and request accepted  \\
+  \hline
+  4001 & Unauthorized \\
+  \hline
+  4002 & Bad request {parameter} required  \\
+  \hline
+  4003 & Bad request {parameter} type error \\
+  \hline
+  4004 & Bad request, not valid time period \\
+  \hline
+  4005 & Authentication failed \\
+  \hline
+  4006 & Not allowed \\
+  \hline
+  5001 & Database down  \\
+  \hline
+  5002 & Estop enabled cannot accept request  \\
+  \hline
+  5003 & Under maintenance  \\
+  \hline
+  5007 & Insufficient Storage  \\
+  \hline
+\end{tabular}

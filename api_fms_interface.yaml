@@ -1,0 +1,1547 @@
+openapi: 3.0.3
+info:
+  title: FMS API
+  version: 1.0.0
+  description: API provded by the Fleet management system.
+servers:
+  - url: http://127.0.0.1:7012
+    description: Local development server
+
+paths:
+  /get_task_info:
+   post:
+      tags:
+        - Task API
+      summary: Get Task info for a particular time range
+      description: Used to get the info of the tasks between the given time range.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                timeStamp1:
+                  type: string
+                  description: Start timestamp (epoch seconds)
+                  example: "1745512800"
+                timeStamp2:
+                  type: string
+                  description: End timestamp (epoch seconds)
+                  example: "1747781599"
+              required:
+                - timeStamp1
+                - timeStamp2
+      responses:
+        '200':
+          description: Successful response with task info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  default_columns:
+                    type: array
+                    description: List of default column names
+                    items:
+                      type: string
+                    example:
+                      - task_id
+                      - robot_id
+                      - destinationLocation
+                      - sourceLocation
+                      - task_status
+                      - recv_time
+                      - parcel_id
+                  tasks:
+                    type: array
+                    description: List of tasks within the specified time range
+                    items:
+                      type: object
+                      properties:
+                        destinationLocation:
+                          type: string
+                          example: "N50"
+                        parcel_id:
+                          type: string
+                          example: "DUMMY1"
+                        recv_time:
+                          type: string
+                          example: "2025:05:07 18:14:27.982"
+                          description: Receive time of the task in readable format
+                        robot_id:
+                          type: integer
+                          example: -1
+                        sourceLocation:
+                          type: string
+                          example: "l4_1"
+                        task_id:
+                          type: integer
+                          example: -1
+                        task_status:
+                          type: object
+                          properties:
+                            color:
+                              type: string
+                              example: "#EE3124"
+                              description: Hex color code representing status
+                            status:
+                              type: string
+                              description: Status of the task
+                              enum:
+                                - NOT_ASSIGNED
+                                - ACCEPTED
+                                - ASSIGNED
+                                - PICKED
+                                - COMPLETED
+                                - CANCELLED
+                                - FAILED
+                                - ON_HOLD
+                                - REJECT
+                                - MID_LOCATION_UPDATE
+                                - TASK_QUEUED
+                                - LOADING_FAILURE
+                                - DROPPED_WITH_MODIFIED_DEST
+                                - UNLOADING_FAILURE_ERROR
+                                - MANUALLY_CONFIRMED
+                                - DEST_REACHED
+                                - DROPPED_WITH_UPDATED_DEST
+                                - NONE
+        default:
+          description: Invalid timestamp returns only default_columns.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  default_columns:
+                    type: array
+                    items:
+                      type: string
+                    example:
+                      - task_id
+                      - robot_id
+                      - destinationLocation
+                      - sourceLocation
+                      - task_status
+                      - recv_time
+                      - parcel_id
+
+  /fms/zippy/getStatistics:
+    post:
+      tags:
+        - Task API
+      summary: Get all the task statistics
+      description: Retrieve statistics such as total tasks completed, throughput, tasks in progress, etc.
+      responses:
+        '200':
+          description: Successful response with task statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        icon:
+                          type: string
+                          example: "fa-solid fa-square-poll-vertical"
+                          description: Icon class name for UI
+                        statsData:
+                          oneOf:
+                            - type: integer
+                            - type: number
+                          example: 1
+                          description: Numeric statistic value
+                        statsName:
+                          type: string
+                          example: "TotalTasksCompleted"
+                          description: Name/label of the statistic
+
+  /zippy/get_tasks_stats:
+    post:
+      tags:
+        - Task API
+      summary: Get all the task statistics (alternative endpoint)
+      description: Retrieve task statistics similar to /fms/zippy/getStatistics
+      responses:
+        '200':
+          description: Successful response with task statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        icon:
+                          type: string
+                          example: "fa-solid fa-square-poll-vertical"
+                          description: Icon class name for UI
+                        statsData:
+                          oneOf:
+                            - type: integer
+                            - type: number
+                          example: 4.28
+                          description: Numeric statistic value
+                        statsName:
+                          type: string
+                          example: "Throughput (15 mins)"
+                          description: Name/label of the statistic
+  /fms/cancelTask:
+    post:
+      tags:
+        - Task API
+      summary: Cancel Active Task
+      description: Used to cancel or complete a task by providing task ID, task state, and robot ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                taskId:
+                  type: string
+                  example: "19786"
+                  description: The ID of the task to be canceled or completed.
+                taskState:
+                  type: string
+                  enum: [Cancel, Complete]
+                  example: "Cancel"
+                  description: Desired new state of the task.
+                robotId:
+                  type: string
+                  example: "45"
+                  description: The ID of the robot assigned to the task.
+              required:
+                - taskId
+                - taskState
+                - robotId
+      responses:
+        '200':
+          description: Result of the cancel or complete request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  robotId:
+                    type: string
+                    example: "45"
+                  taskId:
+                    type: string
+                    example: "19786"
+                  message:
+                    type: string
+                    description: Status of the cancel/complete operation
+                    enum:
+                      - Success
+                      - Failure! Task cannot be force completed
+                      - Failure!! TaskId invalid or robot Id invalid
+                      - Failure! Invalid Request
+                    example: "Success"
+  /fms/task/status:
+    post:
+      tags:
+        - Task API
+      summary: Get Task Status by Task IDs
+      description: Used to retrieve the status of a specified set of task IDs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                taskId:
+                  type: array
+                  description: List of task IDs for which the status is requested
+                  items:
+                    type: string
+                  example: ["1298", "7826"]
+              required:
+                - taskId
+      responses:
+        '200':
+          description: Task status information for each task ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: array
+                    description: Status details for each task
+                    items:
+                      type: object
+                      properties:
+                        currentLocation:
+                          type: string
+                          example: ""
+                          description: Current location of the robot (if available)
+                        destinationLocation:
+                          type: string
+                          example: "9 A22"
+                          description: Destination location of the task
+                        robotId:
+                          type: integer
+                          example: 12
+                        sourceLocation:
+                          type: string
+                          example: "l1.2"
+                        status:
+                          type: integer
+                          example: 8
+                          description: Numeric representation of task state
+                        taskId:
+                          type: string
+                          example: "1298"
+                        timestamp:
+                          type: string
+                          example: "1706192195"
+                          description: Timestamp of the status update (epoch)
+                        msg:
+                          type: string
+                          description: Error message, only appears for failed tasks
+                          enum:
+                            - Source_Location_Not_Found
+                            - Destination_Location_Not_Found
+                            - Invalid_task_Id
+                            - Source_Location_Mismatch_Robot
+                            - Unable_to_resume
+                            - Manual_intervention
+                          example: "Source_Location_Not_Found"
+        default:
+          description: Invalid or non-existent task IDs return no data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: array
+                    items:
+                      type: object
+  /fms/estop:
+    post:
+      tags:
+        - Fleet API
+      summary: Pause or Resume FMS Server
+      description: Used to pause or resume the Fleet Management System (FMS).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pause:
+                  type: string
+                  enum: ["true", "false"]
+                  example: "false"
+                  description: Indicates whether to pause (`true`) or resume (`false`) the FMS.
+                hardStop:
+                  type: string
+                  enum: ["true", "false"]
+                  example: "true"
+                  description: Whether it's a hard stop request.
+                message:
+                  type: string
+                  example: ""
+                  description: Optional message or reason for the action.
+                fromCallButton:
+                  type: string
+                  enum: ["true", "false"]
+                  example: "true"
+                  description: Indicates if the action was initiated from a physical call button.
+                estopStation:
+                  type: string
+                  example: "N49"
+                  description: Identifier of the e-stop station triggering the request.
+              required:
+                - pause
+                - hardStop
+                - fromCallButton
+                - estopStation
+      responses:
+        '200':
+          description: Indicates whether the pause/resume operation was successful.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errorCode:
+                    type: string
+                    example: "200"
+                    description: HTTP-like status code (200 = OK)
+                  message:
+                    type: string
+                    enum: ["success", "failure"]
+                    example: "success"
+                    description: Indicates success or failure of the operation
+  /fms/get_fms_state:
+    post:
+      tags:
+        - Fleet API
+      summary: Get FMS State
+      description: Used to retrieve the FMS state and station states.
+      operationId: getFmsState
+      responses:
+        '200':
+          description: Successful response with FMS and station states.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  controlsState:
+                    type: object
+                    properties:
+                      Bin Station:
+                        type: boolean
+                      Charge Station:
+                        type: boolean
+                      Park Robots:
+                        type: boolean
+                      Park Station:
+                        type: boolean
+                      Pick Station:
+                        type: boolean
+                      Switch off Robots:
+                        type: boolean
+                  errorCode:
+                    type: string
+                    example: "200"
+                  fleetStatus:
+                    type: object
+                    properties:
+                      fms:
+                        type: boolean
+
+  /fms/set_fms_state:
+    post:
+      tags:
+        - Fleet API
+      summary: Set FMS State
+      description: Used to control the station states of the robots.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Park Robots:
+                  type: boolean
+                  example: true
+                Pick Station:
+                  type: boolean
+                  example: false
+                Park Station:
+                  type: boolean
+                  example: true
+                Charge Station:
+                  type: boolean
+                  example: false
+                Switch off Robots:
+                  type: boolean
+                  example: true
+              required:
+                - Park Robots
+                - Pick Station
+                - Park Station
+                - Charge Station
+                - Switch off Robots
+      responses:
+        '200':
+          description: Success response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errorCode:
+                    type: string
+                    example: "200"
+                  message:
+                    type: string
+                    example: "Success! All Charge Stations disabled"
+
+  /fms/status:
+    post:
+      tags:
+        - Fleet API
+      summary: Get the status of FMS
+      description: Used to check whether the FMS is running or not.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      responses:
+        '200':
+          description: FMS status response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                    description: Indicates whether the FMS is running.
+                    example: true
+                  errorCode:
+                    type: string
+                    description: HTTP-style status code (always 200 on success).
+                    example: 200
+
+  /health:
+    post:
+      tags:
+        - Fleet API
+      summary: Get the FMS health status
+      description: Used to check the health status of the Fleet Management System (FMS).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      responses:
+        '200':
+          description: FMS health status response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errorCode:
+                    type: string
+                    example: "200"
+                  health:
+                    type: boolean
+                    description: Indicates whether the FMS is healthy.
+                    example: true
+
+  /fms/flags/set:
+    post:
+      tags:
+        - Fleet API
+      summary: Set the FMS flags
+      description: Used to configure internal FMS flags such as debug and logging settings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                printConsole:
+                  type: boolean
+                  example: false
+                printAgent:
+                  type: boolean
+                  example: false
+                debug:
+                  type: boolean
+                  example: false
+              required:
+                - printConsole
+                - printAgent
+                - debug
+      responses:
+        '200':
+          description: Flags set successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errorCode:
+                    type: string
+                    example: "200"
+                  message:
+                    type: string
+                    example: "Success"
+  /fms/task/statistics/clear:
+    post:
+      tags:
+        - Fleet API
+      summary: Clear task statistics
+      description: Used to clear task statistics data.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      responses:
+        '200':
+          description: Task statistics cleared successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errorCode:
+                    type: string
+                    example: "200"
+                  message:
+                    type: string
+                    example: "Success"
+  /fms/notification/register:
+    post:
+      tags:
+        - Fleet API
+      summary: Register Notification Request
+      description: Used to register notification requests in FMS.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  example: "tasks"
+                  description: Type of notification.
+                medium:
+                  type: string
+                  example: "mail"
+                  description: Notification medium.
+                name:
+                  type: string
+                  example: "Task_Complete"
+                  description: Name of the notification request.
+                updateTime:
+                  type: integer
+                  example: 3600
+                  description: Update time interval in seconds.
+                recipients:
+                  type: string
+                  example: "user1@example.com"
+                  description: Recipient email addresses.
+                username:
+                  type: string
+                  example: "user"
+                  description: Username for notification service.
+                password:
+                  type: string
+                  example: "password"
+                  description: Password for notification service.
+                endpoint:
+                  type: string
+                  example: "https://mail.adverb.com/"
+                  description: Endpoint URL for the notification service.
+              required:
+                - type
+                - medium
+                - name
+                - updateTime
+                - recipients
+                - username
+                - password
+                - endpoint
+      responses:
+        '200':
+          description: Notification registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Success"
+  /fms/ui/clearNotification:
+    post:
+      tags:
+        - Fleet API
+      summary: Clear Notification from UI
+      description: Used to clear notification from the UI.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: "126"
+                  description: Notification ID to clear.
+              required:
+                - id
+      responses:
+        '200':
+          description: Notification cleared successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "Success"
+
+  /fms/zippy/getHeatMap:
+    post:
+      tags:
+        - Fleet API
+      summary: Get Heatmap
+      description: Used to get Heatmap of events.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                time:
+                  type: integer
+                  example: 30
+                  description: Time window in minutes (or unit as per API spec)
+                type:
+                  type: string
+                  example: "navigation"
+                  description: Type of heatmap events to retrieve
+              required:
+                - time
+                - type
+      responses:
+        '200':
+          description: Heatmap data response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errorCode:
+                    type: integer
+                    example: 201
+                  heatMap:
+                    type: object
+                    properties:
+                      Cells:
+                        type: object
+                        properties:
+                          maxValue:
+                            type: integer
+                            example: 1
+                          values:
+                            nullable: true
+                            description: Heatmap cell values, can be null
+                            example: null
+                      resolution:
+                        type: integer
+                        example: 1
+                  messageText:
+                    type: string
+                    example: "ACCEPTED"
+  /fms/zippy/getHeatMapConfig:
+    post:
+      tags:
+        - Fleet API
+      summary: Get Heatmap Config
+      description: Returns the static heatmap configuration for all supported event types.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      responses:
+        '200':
+          description: Static heatmap configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config:
+                    type: array
+                    description: Fixed list of heatmap event types and display names
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        viewName:
+                          type: string
+                    example:
+                      - name: "navigation"
+                        viewName: "Navigation"
+                      - name: "driverIssue"
+                        viewName: "Driver Issue"
+                      - name: "Network Issue"
+                        viewName: "Network Issue"
+                      - name: "loadingError"
+                        viewName: "Loading Error"
+                      - name: "unloadingError"
+                        viewName: "Unloading Error"
+  /fms/zippy/getRobotStats:
+    post:
+      tags:
+        - Fleet API
+      summary: Get robot stats
+      operationId: getRobotStats
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                robotId:
+                  type: integer
+                  example: 2
+                currentTime:
+                  type: integer
+                  example: 1750850605
+                pastTime:
+                  type: integer
+                  example: 1750830605
+      responses:
+        '200':
+          description: Successful robot stats response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stats:
+                    type: object
+                    properties:
+                      cards:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            value:
+                              type: integer
+                      graphs:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            title:
+                              type: string
+                            chart:
+                              type: object
+                              properties:
+                                height:
+                                  type: integer
+                                stacked:
+                                  type: boolean
+                                  nullable: true
+                                type:
+                                  type: string
+                            series:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  name:
+                                    type: string
+                                  color:
+                                    type: string
+                                  data:
+                                    type: array
+                                    items:
+                                      type: number
+                            xaxis:
+                              type: array
+                              items:
+                                type: string
+                              example: ["3"]
+  /fms/get_station_info:
+    post:
+      tags:
+        - Location API
+      summary: Get Station Info
+      description: Used to get the info of all stations present in the map
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              example: {}
+      responses:
+        '200':
+          description: A list of stations and related info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incomingAgent:
+                    type: string
+                    example: "free"
+                  stations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        color:
+                          type: string
+                          example: "rgba(0,255,0,0.3)"
+                        dockPose:
+                          type: object
+                          properties:
+                            position:
+                              type: object
+                              properties:
+                                x:
+                                  type: number
+                                y:
+                                  type: number
+                                z:
+                                  type: number
+                        incomingAgent:
+                          oneOf:
+                            - type: string
+                            - type: integer
+                        isEnabled:
+                          type: string
+                          enum: ["0", "1"]
+                        locationDescription:
+                          type: string
+                        locationIdWCS:
+                          type: string
+                        locationOccupancy:
+                          type: boolean
+                        locationType:
+                          type: string
+                          enum: ["CHARGE", "BIN"]
+                        queueSize:
+                          type: integer
+                        rawId:
+                          type: string
+              example:
+                incomingAgent: "free"
+                stations:
+                  - color: "rgba(0,255,0,0.3)"
+                    dockPose:
+                      position:
+                        x: -13.72
+                        y: -3.351
+                        z: 0.0
+                    incomingAgent: "No agent"
+                    isEnabled: "1"
+                    locationDescription: "Charging Point"
+                    locationIdWCS: "ch"
+                    locationOccupancy: false
+                    locationType: "CHARGE"
+                    queueSize: 0
+                    rawId: "ch"
+                  - color: "rgba(255,255,0,0.3)"
+                    dockPose:
+                      position:
+                        x: 13.712849617004395
+                        y: -7.921
+                        z: 0.0
+                    incomingAgent: 1
+                    isEnabled: "1"
+                    locationDescription: "Bin Point"
+                    locationIdWCS: "N50"
+                    locationOccupancy: true
+                    locationType: "BIN"
+                    queueSize: 5
+                    rawId: "N49"
+                  - color: "rgba(0,255,0,0.3)"
+                    dockPose:
+                      position:
+                        x: -1.630212664604187
+                        y: -10.255544662475586
+                        z: 0.0
+                    isEnabled: "1"
+                    locationDescription: "Bin Point"
+                    locationIdWCS: "l4_0"
+                    locationOccupancy: false
+                    locationType: "BIN"
+                    queueSize: 5
+                    rawId: "l4_0"
+                  - color: "rgba(0,255,0,0.3)"
+                    dockPose:
+                      position:
+                        x: -5.578789234161377
+                        y: -9.6162147521972666
+                        z: 0.0
+                    isEnabled: "1"
+                    locationDescription: "Bin Point"
+                    locationIdWCS: "l4_1"
+                    locationOccupancy: false
+                    locationType: "BIN"
+                    queueSize: 5
+                    rawId: "l4_1"
+  /location/drop:
+    post:
+      tags:
+        - Location API
+      summary: Reset Drop Location (Primary Endpoint)
+      description: Resets one or all drop locations. This is the original endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetDropRequest'
+      responses:
+        '200':
+          description: Result message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetDropResponse'
+              examples:
+                successDrop:
+                  summary: Single drop cleared
+                  value:
+                    message: "Success! Drop D001 cleared"
+                successAll:
+                  summary: All drops cleared
+                  value:
+                    message: "Success! All Drops cleared"
+                invalidName:
+                  summary: Invalid drop name
+                  value:
+                    message: "Failed! Invalid Name"
+                notDropNode:
+                  summary: Not a drop node
+                  value:
+                    message: "Failed! Not a drop node"
+                dropResetNotTrue:
+                  summary: Reset not set to true
+                  value:
+                    message: "Drop reset not true"
+                missingFlags:
+                  summary: No reset flag provided
+                  value:
+                    message: "Set Reset or ResetAll to true to perform reset"
+
+  /reset_drop:
+    post:
+      tags:
+        - Location API
+      summary: Reset Drop Location (Alternative Endpoint)
+      description: Alternative to `/location/drop` for resetting drop locations.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetDropRequest'
+      responses:
+        '200':
+          description: Result message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetDropResponse'
+              examples:
+                successDrop:
+                  summary: Single drop cleared
+                  value:
+                    message: "Success! Drop D001 cleared"
+                successAll:
+                  summary: All drops cleared
+                  value:
+                    message: "Success! All Drops cleared"
+                invalidName:
+                  summary: Invalid drop name
+                  value:
+                    message: "Failed! Invalid Name"
+                notDropNode:
+                  summary: Not a drop node
+                  value:
+                    message: "Failed! Not a drop node"
+                dropResetNotTrue:
+                  summary: Reset not set to true
+                  value:
+                    message: "Drop reset not true"
+                missingFlags:
+                  summary: No reset flag provided
+                  value:
+                    message: "Set Reset or ResetAll to true to perform reset"
+  /enable_station:
+    post:
+      tags:
+        - Location API
+      summary: Enable or disable a station
+      description: Enables or disables the locations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enable:
+                  type: boolean
+                  description: Flag to enable or disable the station
+                  example: true
+                name:
+                  type: string
+                  description: Station identifier
+                  example: "S_01"
+                locationName:
+                  type: string
+                  description: Friendly name for the location
+                  example: "Mark"
+                locationType:
+                  type: string
+                  description: Type of location
+                  example: "Station"
+              required:
+                - enable
+                - name
+                - locationName
+                - locationType
+      responses:
+        '200':
+          description: Operation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    description: Result of the enable/disable operation
+                    example: "Success! Station enabled"
+  /location/switch:
+    post:
+      tags:
+        - Location API
+      summary: Enable or disable a station (Alternative endpoint)
+      description: Enables or disables the locations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enable:
+                  type: boolean
+                  description: Flag to enable or disable the station
+                  example: true
+                name:
+                  type: string
+                  description: Station identifier
+                  example: "S_01"
+                locationName:
+                  type: string
+                  description: Friendly name for the location
+                  example: "Mark"
+                locationType:
+                  type: string
+                  description: Type of location
+                  example: "Station"
+              required:
+                - enable
+                - name
+                - locationName
+                - locationType
+      responses:
+        '200':
+          description: Operation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    description: Result of the enable/disable operation
+                    example: "Success! Station enabled"
+  /location/state:
+    post:
+      tags:
+        - Location API
+      summary: Get the state of one or more locations
+      description: Used to get the state (enabled/disabled) of specified locations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                names:
+                  type: string
+                  description: Comma-separated list of location names
+                  example: "N23,N25"
+              required:
+                - names
+      responses:
+        '200':
+          description: Location state information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    description: Response message
+                    example: "Not Found"
+                  state:
+                    type: array
+                    description: List of location states
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          example: "N23"
+                        state:
+                          type: boolean
+                          example: true
+  /location/charge/threshold:
+    post:
+      tags:
+        - Location API
+      summary: Update charge thresholds and charging parameters
+      description: Used to update the charge thresholds and other charging parameters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                robot_id:
+                  type: string
+                  example: "1"
+                min:
+                  type: string
+                  example: "45"
+                max:
+                  type: string
+                  example: "70"
+                acceptable:
+                  type: string
+                  example: "50"
+                critical:
+                  type: string
+                  example: "10"
+                fullChargeTime:
+                  type: string
+                  example: "170"
+                calibrateAlways:
+                  type: string
+                  example: "false"
+                calibrateSleep:
+                  type: string
+                  example: "false"
+                calibratePercentage:
+                  type: string
+                  example: "95"
+                calibrateCurrent:
+                  type: string
+                  example: "1.5"
+              required:
+                - robot_id
+                - min
+                - max
+                - acceptable
+                - critical
+                - fullChargeTime
+                - calibrateAlways
+                - calibrateSleep
+                - calibratePercentage
+                - calibrateCurrent
+      responses:
+        '200':
+          description: Response message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Success !"
+  /location/traffic/state:
+    post:
+      tags:
+        - Location API
+      summary: Update the traffic light state
+      description: Used to update the traffic light state (not implemented)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "N43"
+                state:
+                  type: string
+                  example: "GREEN"
+              required:
+                - name
+                - state
+      responses:
+        '200':
+          description: Response message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Failed ! Not a traffic location"
+  /location/traffic/timing:
+    post:
+      tags:
+        - Location API
+      summary: Update traffic light timing
+      description: Used to update traffic light timing (not implemented)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "N45"
+                stateOrder:
+                  type: string
+                  example: "RED , GREEN , YELLOW"
+                  description: Comma separated traffic light states in order
+                stateTiming:
+                  type: string
+                  example: "30 ,45 ,5"
+                  description: Comma separated durations (in seconds) for each state
+                mode:
+                  type: string
+                  example: "Timer"
+                  description: Mode of the traffic light timing
+              required:
+                - name
+                - stateOrder
+                - stateTiming
+                - mode
+      responses:
+        '200':
+          description: Response message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Failed ! Not a traffic location"
+  /location/parcelAvailable:
+    post:
+      tags:
+        - Location API
+      summary: Set parcel state
+      description: Used to set if parcel has fallen, is a small parcel, or is loaded at a station.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locationId:
+                  type: string
+                  example: "N23"
+                smallParcel:
+                  type: boolean
+                  example: true
+                fallen:
+                  type: boolean
+                  example: true
+                loaded:
+                  type: boolean
+                  example: true
+              required:
+                - locationId
+      responses:
+        '200':
+          description: Parcel state updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Success , set parcel as 0 fallen : 0 for N23"
+  /location/transferSuccessful:
+    post:
+      tags:
+        - Location API
+      summary: Set transfer successful
+      description: Used to set transfer success for a pick station.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locationId:
+                  type: string
+                  example: "N23"
+              required:
+                - locationId
+      responses:
+        '200':
+          description: Transfer marked as successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /location/sleepState:
+    post:
+      tags:
+        - Location API
+      summary: Set Sleep Time
+      description: Used to set sleep state time for a location.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locationId:
+                  type: string
+                  example: "N23"
+                value:
+                  type: string
+                  example: "1000"
+              required:
+                - locationId
+                - value
+      responses:
+        '200':
+          description: Sleep state time set successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Success , set sleet state time as 1000 for N23"
+  /location/trigger:
+    post:
+      tags:
+        - Location API
+      summary: Trigger Location
+      description: Used to trigger a location.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the location
+                  example: "N23"
+                locationName:
+                  type: string
+                  description: Optional alternative field for location name
+                  example: "N23"
+      responses:
+        '200':
+          description: Location trigger response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Success ! Station triggered"
+  /location/activateBuzzer:
+    post:
+      tags:
+        - Location API
+      summary: Activate Buzzer
+      description: Used to activate the buzzer at a specific location.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the location
+                  example: "N23"
+                locationName:
+                  type: string
+                  description: Optional alternative field for location name
+                  example: "N23"
+      responses:
+        '200':
+          description: Buzzer activation response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Success ! Buzzer triggered"
+
+components:
+  schemas:
+    ResetDropRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "S_10"
+        reset:
+          type: boolean
+          example: true
+        resetAll: 
+          type: boolean
+          example: false
+      required:
+        - reset
+        - resetAll
+
+    ResetDropResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
